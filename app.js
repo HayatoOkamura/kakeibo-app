@@ -1,6 +1,6 @@
 import { firebaseConfig } from './config.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const FIREBASE_VERSION = '13.3.0';
 const IS_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('YOUR');
 
@@ -333,8 +333,19 @@ const state = {
   map: {},
   open: new Set(['fixed', 'variable', 'special', 'unset']),
   sheetKey: null,
+  sort: loadSort(),
   loading: false,
   lastImport: null,
+};
+
+function loadSort() {
+  try { return localStorage.getItem('kakeibo-sort') || 'date-desc'; } catch { return 'date-desc'; }
+}
+const SORTS = {
+  'date-desc':   { label: '日付が新しい順', fn: (a, b) => b.date.localeCompare(a.date) || b.amount - a.amount },
+  'date-asc':    { label: '日付が古い順',   fn: (a, b) => a.date.localeCompare(b.date) || b.amount - a.amount },
+  'amount-desc': { label: '金額が高い順',   fn: (a, b) => b.amount - a.amount || b.date.localeCompare(a.date) },
+  'amount-asc':  { label: '金額が低い順',   fn: (a, b) => a.amount - b.amount || b.date.localeCompare(a.date) },
 };
 
 const effType = (t) => t.override || state.map[catKey(t.large, t.mid)] || 'unset';
@@ -659,7 +670,8 @@ function renderData() {
 function renderSheet() {
   const key = state.sheetKey;
   const [large, mid] = splitKey(key);
-  const txs = state.txs.filter((t) => catKey(t.large, t.mid) === key).sort((a, b) => b.date.localeCompare(a.date));
+  const sort = SORTS[state.sort] ? state.sort : 'date-desc';
+  const txs = state.txs.filter((t) => catKey(t.large, t.mid) === key).sort(SORTS[sort].fn);
   if (!txs.length) { closeSheet(); return; }
   const catType = state.map[key] || 'unset';
   const total = txs.reduce((a, t) => a + t.amount, 0);
@@ -693,7 +705,16 @@ function renderSheet() {
       <div class="sub">${esc(large)}・${monthLabel(state.month)}・${txs.length}件</div>
       <div class="total num">${yen(total)}</div>
     </div>
-    <p class="sheet-hint">明細ごとに分類を変えたいときは、右の色付きラベルをタップします</p>
+    <div class="sheet-tools">
+      <p class="sheet-hint">ラベルをタップで分類を変更</p>
+      <label class="sort-chip">
+        <svg viewBox="0 0 24 24"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg>
+        <span>${SORTS[sort].label}</span>
+        <select data-act="sort" aria-label="並び替え">
+          ${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === sort ? 'selected' : ''}>${v.label}</option>`).join('')}
+        </select>
+      </label>
+    </div>
     ${rows}`;
   $('#sheet').hidden = false;
 }
@@ -808,6 +829,10 @@ document.addEventListener('change', async (e) => {
     const obj = {};
     for (const k of Object.keys(state.map)) if (splitKey(k)[0] === large) obj[k] = el.value;
     setCategoryTypes(obj);
+  } else if (el.dataset.act === 'sort') {
+    state.sort = el.value;
+    try { localStorage.setItem('kakeibo-sort', el.value); } catch { /* 保存できない環境 */ }
+    renderSheet();
   } else if (el.dataset.act === 'override') {
     const t = state.txs.find((x) => x.id === el.dataset.id);
     if (!t) return;

@@ -278,7 +278,15 @@ html:has(.screen-login:not([hidden])), html:has(.screen-login:not([hidden])) bod
 .sheet-head h2 { margin: 0; font-size: 18px; }
 .sheet-head .sub { color: var(--sub); font-size: 12.5px; }
 .sheet-head .total { font-size: 24px; font-weight: 700; margin-top: 6px; }
-.sheet-hint { font-size: 11.5px; color: var(--faint); padding: 10px 20px 0; }
+.sheet-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 20px 4px; }
+.sheet-hint { font-size: 11px; color: var(--faint); margin: 0; min-width: 0; }
+.sort-chip {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 600; color: var(--text); background: var(--bg);
+  padding: 6px 12px; border-radius: 999px;
+}
+.sort-chip svg { width: 14px; height: 14px; stroke: var(--brand); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sort-chip select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
 
 .tx { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
 .tx:last-child { border-bottom: 0; }

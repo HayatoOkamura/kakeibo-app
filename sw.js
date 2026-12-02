@@ -1,5 +1,5 @@
 // アプリを更新したら、この番号を上げるとスマホ側のキャッシュが入れ替わります
-const CACHE = 'kakeibo-v3';
+const CACHE = 'kakeibo-v4';
 const SHELL = [
   './',
   './index.html',
