@@ -1,6 +1,6 @@
 import { firebaseConfig } from './config.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.2.0';
 const FIREBASE_VERSION = '13.3.0';
 const IS_DEMO = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('YOUR');
 
@@ -342,9 +342,39 @@ const effType = (t) => t.override || state.map[catKey(t.large, t.mid)] || 'unset
 /* =========================================================
    画面切り替え
    ========================================================= */
+let currentScreen = 'loading';
 function showScreen(name) {
+  currentScreen = name;
   for (const s of ['loading', 'login', 'app']) $(`#screen-${s}`).hidden = s !== name;
+  updateThemeColor();
 }
+
+/* ---------- テーマ（ライト / ダーク / 自動） ---------- */
+const THEME_KEY = 'kakeibo-theme';
+const THEMES = [['light', 'ライト'], ['dark', 'ダーク'], ['auto', '自動']];
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+function getThemePref() {
+  try { return localStorage.getItem(THEME_KEY) || 'light'; } catch { return 'light'; }
+}
+function applyTheme() {
+  const pref = getThemePref();
+  const theme = pref === 'auto' ? (darkQuery.matches ? 'dark' : 'light') : pref;
+  document.documentElement.dataset.theme = theme;
+  updateThemeColor();
+}
+function setThemePref(pref) {
+  try { localStorage.setItem(THEME_KEY, pref); } catch { /* 保存できない環境 */ }
+  applyTheme();
+}
+function updateThemeColor() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  if (currentScreen === 'app') meta.content = dark ? '#161618' : '#F26A21';
+  else meta.content = dark ? '#121212' : '#FFFFFF';
+}
+darkQuery.addEventListener('change', () => { if (getThemePref() === 'auto') applyTheme(); });
 
 function showLogin(msg) {
   showScreen('login');
@@ -432,7 +462,7 @@ function renderAppbar() {
         <button class="mbtn" data-act="next" aria-label="次の月" ${canNext ? '' : 'disabled'}>${ICON.right}</button>
       </div>`;
   } else {
-    bar.innerHTML = `<div class="appbar-title">${state.tab === 'classify' ? '分類' : 'データ'}</div>`;
+    bar.innerHTML = `<div class="appbar-title">${state.tab === 'classify' ? '分類' : '設定'}</div>`;
   }
 }
 
@@ -592,8 +622,13 @@ function renderData() {
        <div class="kv"><span>サンプルデータ</span><button class="link-btn" data-act="demo-reset">初期状態に戻す</button></div>`
     : `<div class="kv"><span>アカウント</span><span class="v">${esc(state.user && state.user.email)}</span></div>`;
 
+  const pref = getThemePref();
+  const themeSeg = THEMES.map(([k, label]) =>
+    `<button data-act="theme" data-theme="${k}" class="${pref === k ? 'is-on' : ''}">${label}</button>`).join('');
+
   return `
-    <label class="drop" id="drop">
+    <div class="section-title">CSVの取り込み</div>
+    <label class="drop" id="drop" style="margin-top:0">
       ${ICON.upload}
       <b>CSVファイルを選択</b>
       <span>複数のファイルをまとめて選べます</span>
@@ -608,6 +643,10 @@ function renderData() {
         <li>画面のいちばん下の「ダウンロード」からCSVを保存</li>
       </ol>
       <p style="margin:0 0 10px">同じ月を何度取り込んでも重複しません。振替と計算対象外の明細、収入は自動で除外します。</p>
+    </div>
+    <div class="section-title">表示</div>
+    <div class="card">
+      <div class="kv"><span>テーマ</span><div class="seg seg-theme">${themeSeg}</div></div>
     </div>
     <div class="section-title">アカウント</div>
     <div class="card">
@@ -746,6 +785,9 @@ document.addEventListener('click', async (e) => {
     window.scrollTo(0, 0);
   } else if (act === 'set-type') {
     setCategoryTypes({ [el.dataset.key]: el.dataset.type });
+  } else if (act === 'theme') {
+    setThemePref(el.dataset.theme);
+    render();
   } else if (act === 'logout') {
     await state.store.signOut();
   } else if (act === 'demo-reset') {
@@ -802,6 +844,7 @@ function registerServiceWorker() {
 }
 
 async function boot() {
+  applyTheme();
   registerServiceWorker();
   try {
     state.store = IS_DEMO ? createDemoStore() : await createFirebaseStore();

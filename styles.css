@@ -3,6 +3,7 @@
   --brand-light: #F8924A;
   --brand-dark: #D9530F;
   --brand-tint: #FEF1E8;
+  --brand-ink: #D9530F;
 
   --bg: #F3F4F6;
   --card: #FFFFFF;
@@ -10,16 +11,61 @@
   --sub: #6B7280;
   --faint: #9CA3AF;
   --line: #ECEEF1;
+  --press: #F5F6F8;
+  --danger: #D93025;
+  --tabbar: rgba(255, 255, 255, .94);
+  --drop-border: #E4D3C8;
+  --pill-base: #FFFFFF;
+  --backdrop: rgba(17, 24, 39, .4);
+  --toast: rgba(31, 35, 41, .92);
+  --appbar: var(--brand);
+  --band: linear-gradient(180deg, var(--brand) 0%, var(--brand-light) 100%);
+  --band-deco: rgba(255, 255, 255, .08);
+
+  --login-bg: #FFFFFF;
+  --login-text: #121212;
+  --login-sub: #6B7280;
+  --login-faint: #A0A4AB;
 
   --c-fixed: #3D6FD9;
   --c-variable: #F2A12B;
   --c-special: #17A589;
   --c-unset: #C3C8D0;
+  color-scheme: light;
 
   --radius: 16px;
   --shadow: 0 1px 2px rgba(17, 24, 39, .04), 0 4px 16px rgba(17, 24, 39, .06);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ダークモード */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand-tint: #2B1C12;
+  --brand-ink: #FF9F63;
+  --bg: #0E0E10;
+  --card: #1C1C1F;
+  --text: #F2F2F3;
+  --sub: #A1A1AA;
+  --faint: #71717A;
+  --line: #2C2C31;
+  --press: #26262B;
+  --danger: #FF6B5E;
+  --tabbar: rgba(22, 22, 25, .94);
+  --drop-border: #3D2C22;
+  --pill-base: #1C1C1F;
+  --backdrop: rgba(0, 0, 0, .6);
+  --toast: rgba(58, 58, 64, .96);
+  --appbar: #161618;
+  --band: linear-gradient(180deg, #161618 0%, #2A1B12 100%);
+  --band-deco: rgba(242, 106, 33, .07);
+  --c-unset: #52525B;
+  --shadow: none;
+  --login-bg: #121212;
+  --login-text: #FFFFFF;
+  --login-sub: #A7A7A7;
+  --login-faint: #6F6F6F;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -62,19 +108,32 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .section-title { font-size: 13px; font-weight: 600; color: var(--sub); margin: 24px 4px 8px; }
 
 /* ---------- ログイン ---------- */
-.screen-login { display: flex; flex-direction: column; min-height: 100vh; background: var(--card); }
-.login-top {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: calc(48px + var(--safe-top)) 24px 48px; color: #fff; text-align: center;
-  background: linear-gradient(160deg, var(--brand-light) 0%, var(--brand) 55%, var(--brand-dark) 100%);
-  border-radius: 0 0 32px 32px;
+html:has(.screen-login:not([hidden])), html:has(.screen-login:not([hidden])) body { background: var(--login-bg); }
+.screen-login {
+  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
+  background: var(--login-bg); color: var(--login-text);
+  padding: var(--safe-top) 32px var(--safe-bottom);
 }
-.login-icon { width: 72px; height: 72px; border-radius: 18px; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
-.login-title { font-size: 26px; margin: 20px 0 8px; letter-spacing: .04em; }
-.login-lead { margin: 0; opacity: .92; font-size: 14px; }
-.login-bottom { padding: 32px 24px calc(40px + var(--safe-bottom)); }
-.login-msg { color: #D93025; font-size: 13px; text-align: center; min-height: 1em; margin: 14px 0 0; }
-.login-note { color: var(--sub); font-size: 12px; text-align: center; margin: 4px 0 0; }
+.login-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 48px; }
+.login-mark { width: 52px; height: 52px; color: var(--brand); margin-bottom: 36px; }
+.login-title {
+  margin: 0; font-size: clamp(32px, 9.6vw, 40px); line-height: 1.22; font-weight: 800; letter-spacing: -.01em;
+  font-feature-settings: "palt";
+}
+.login-lead { margin: 18px 0 0; color: var(--login-sub); font-size: 15px; font-weight: 600; line-height: 1.6; }
+.login-actions { padding: 40px 0 8px; }
+.cta {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 52px;
+  border-radius: 999px; font-size: 16px; font-weight: 700; letter-spacing: .02em;
+  transition: transform .12s, background .2s;
+}
+.cta { background: var(--brand); color: #fff; }
+.cta:hover { background: var(--brand-light); }
+.cta:active { transform: scale(.97); }
+.cta[disabled] { opacity: .5; pointer-events: none; }
+.login-msg { color: var(--danger); font-size: 13px; text-align: center; min-height: 1.2em; margin: 14px 0 0; }
+.login-note { color: var(--login-faint); font-size: 12px; text-align: center; margin: 2px 0 0; }
+.login-brand { text-align: center; color: var(--login-faint); font-size: 12px; font-weight: 700; letter-spacing: .12em; margin: 8px 0 24px; }
 
 /* ---------- アプリ枠 ---------- */
 .screen-app { padding-bottom: calc(72px + var(--safe-bottom)); }
@@ -82,7 +141,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: sticky; top: 0; z-index: 10;
   padding: var(--safe-top) 8px 0; height: calc(52px + var(--safe-top));
   display: flex; align-items: center; justify-content: center;
-  background: var(--brand); color: #fff;
+  background: var(--appbar); color: #fff;
 }
 .appbar-title { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
 .month-nav { display: flex; align-items: center; gap: 4px; }
@@ -99,7 +158,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   max-width: 520px; margin: 0 auto;
   display: grid; grid-template-columns: repeat(3, 1fr);
-  background: rgba(255,255,255,.96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--tabbar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   padding-bottom: var(--safe-bottom);
 }
@@ -110,12 +169,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- ホーム ---------- */
 .band {
   margin: 0 -16px; padding: 8px 24px 64px; color: #fff;
-  background: linear-gradient(180deg, var(--brand) 0%, var(--brand-light) 100%);
+  background: var(--band);
   position: relative; overflow: hidden;
 }
 .band::after {
   content: ""; position: absolute; right: -60px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
-  background: rgba(255,255,255,.08);
+  background: var(--band-deco);
 }
 .hero-label { font-size: 13px; opacity: .9; }
 .hero-amount { font-size: 38px; font-weight: 700; line-height: 1.2; margin-top: 4px; letter-spacing: .01em; }
@@ -129,7 +188,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .group { border-top: 1px solid var(--line); }
 .group:first-of-type { border-top: 0; }
 .group-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px 18px; text-align: left; }
-.group-row:active { background: #FAFAFB; }
+.group-row:active { background: var(--press); }
 .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .g-name { font-weight: 600; flex: 1; }
 .g-pct { color: var(--faint); font-size: 12.5px; width: 40px; text-align: right; }
@@ -149,10 +208,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .notice {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
   margin-top: 12px; padding: 14px 16px; border-radius: var(--radius);
-  background: var(--brand-tint); color: var(--brand-dark); font-size: 13.5px;
+  background: var(--brand-tint); color: var(--brand-ink); font-size: 13.5px;
 }
 .notice b { font-weight: 700; }
-.notice .chev { stroke: var(--brand-dark); margin-left: auto; }
+.notice .chev { stroke: var(--brand-ink); margin-left: auto; }
 
 .empty { text-align: center; padding: 48px 24px; color: var(--sub); }
 .empty-icon { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; background: var(--brand-tint); display: grid; place-items: center; }
@@ -179,7 +238,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- データ ---------- */
 .drop {
   display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-  padding: 28px 20px; margin: 16px 0 0; border: 2px dashed #E4D3C8; border-radius: var(--radius); background: var(--card);
+  padding: 28px 20px; margin: 16px 0 0; border: 2px dashed var(--drop-border); border-radius: var(--radius); background: var(--card);
   cursor: pointer;
 }
 .drop.is-busy { pointer-events: none; opacity: .6; }
@@ -188,7 +247,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .drop span { font-size: 12.5px; color: var(--sub); }
 .drop input { display: none; }
 .result { margin-top: 12px; padding: 14px 16px; font-size: 13.5px; }
-.result.is-error { color: #D93025; }
+.result.is-error { color: var(--danger); }
 .result ul { margin: 6px 0 0; padding-left: 18px; color: var(--sub); }
 .howto { padding: 4px 16px; font-size: 13px; color: var(--sub); }
 .howto ol { margin: 10px 0; padding-left: 18px; }
@@ -198,12 +257,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .kv .v { color: var(--sub); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kv.center { justify-content: center; }
 .link-btn { color: var(--brand); font-weight: 600; font-size: 14px; }
-.link-btn.danger { color: #D93025; }
+.link-btn.danger { color: var(--danger); }
+.seg.seg-theme button.is-on { background: var(--brand); color: #fff; }
+.seg.seg-theme button { padding: 6px 14px; }
 .foot { text-align: center; color: var(--faint); font-size: 11px; margin: 24px 0 8px; }
 
 /* ---------- シート ---------- */
 .sheet { position: fixed; inset: 0; z-index: 50; }
-.sheet-backdrop { position: absolute; inset: 0; background: rgba(17,24,39,.4); animation: fade .2s; }
+.sheet-backdrop { position: absolute; inset: 0; background: var(--backdrop); animation: fade .2s; }
 .sheet-panel {
   position: absolute; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto;
   max-height: 82vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
@@ -231,7 +292,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pill {
   position: relative; display: inline-flex; align-items: center; gap: 4px; margin-top: 4px;
   font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  color: var(--c); background: color-mix(in srgb, var(--c) 12%, white);
+  color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--pill-base));
 }
 .pill.is-override { box-shadow: inset 0 0 0 1.5px var(--c); }
 .pill svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.4; }
@@ -240,6 +301,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- トースト ---------- */
 .toast {
   position: fixed; left: 50%; bottom: calc(84px + var(--safe-bottom)); transform: translateX(-50%); z-index: 60;
-  background: rgba(31,35,41,.92); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 999px;
+  background: var(--toast); color: #fff; font-size: 13px; padding: 10px 16px; border-radius: 999px;
   animation: fade .2s; white-space: nowrap;
 }
