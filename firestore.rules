@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // allowlist コレクションに「メールアドレス」をドキュメントIDとして登録したアカウントだけが使える
+    function isAllowed() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/allowlist/$(request.auth.token.email));
+    }
+
+    // 許可リスト：自分のメールアドレスのドキュメントだけ確認できる。アプリからの書き換えは不可
+    match /allowlist/{email} {
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    // 明細
+    match /transactions/{id} {
+      allow read, write: if isAllowed();
+    }
+
+    // 分類設定
+    match /settings/{id} {
+      allow read, write: if isAllowed();
+    }
+
+    // それ以外はすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
